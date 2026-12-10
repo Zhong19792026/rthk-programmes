@@ -1,0 +1,12 @@
+{
+  "name": "rthk-programme-scraper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "抓取香港电台第一台节目重温列表（在境外服务器上运行）",
+  "scripts": {
+    "start": "node scrape.js"
+  },
+  "dependencies": {
+    "playwright": "^1.48.0"
+  }
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>港台第一台 节目表</title>
+<style>
+  :root { --line:#e6e8eb; --ink:#1d2129; --sub:#86909c; --brand:#c8102e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif; color:var(--ink); background:#f6f7f9; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:18px 20px 14px; position:sticky; top:0; z-index:5; }
+  h1 { font-size:17px; margin:0 0 12px; font-weight:600; }
+  h1 span { color:var(--brand); }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  input[type=search] { flex:1 1 220px; min-width:180px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; font-size:14px; outline:none; }
+  input[type=search]:focus { border-color:#b8c0cc; }
+  .chip { padding:7px 14px; border:1px solid var(--line); border-radius:999px; background:#fff; font-size:13px; cursor:pointer; user-select:none; }
+  .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .stat { color:var(--sub); font-size:12px; margin-top:10px; }
+  main { padding:14px 20px 40px; max-width:1000px; margin:0 auto; }
+  .month { margin:22px 0 8px; font-size:13px; color:var(--sub); letter-spacing:.5px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+  .row1 { display:flex; gap:10px; align-items:baseline; }
+  .d { color:var(--sub); font-size:12px; min-width:74px; font-variant-numeric:tabular-nums; }
+  .t { font-size:14.5px; font-weight:600; line-height:1.5; flex:1; }
+  .tag { font-size:11px; padding:1px 7px; border-radius:4px; background:#f2f3f5; color:#4e5969; white-space:nowrap; }
+  .tag.jl { background:#fdecee; color:#c8102e; }
+  .detail { color:#4e5969; font-size:13px; line-height:1.65; margin-top:6px; padding-left:84px; }
+  .empty { color:var(--sub); text-align:center; padding:60px 0; }
+  mark { background:#fff3b0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>香港电台第一台 · <span>节目重温</span></h1>
+  <div class="tools">
+    <input type="search" id="q" placeholder="搜主题、嘉宾、日期（如 中風 / 火鍋 / 09/12）">
+    <div class="chip on" data-p="全部">全部</div>
+    <div class="chip" data-p="精灵一点">精灵一点</div>
+    <div class="chip" data-p="讲东讲西">讲东讲西</div>
+  </div>
+  <div class="stat" id="stat"></div>
+</header>
+<main id="list"></main>
+<script>
+const DATA = __DATA__;
+let prog = '全部', kw = '';
+
+function monthOf(d){ const p = d.split('/'); return p[1] + '月 ' + p[2]; }
+function esc(s){ return (s||'').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function hl(s){
+  s = esc(s);
+  if(!kw) return s;
+  try { return s.replace(new RegExp('(' + kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','gi'), '<mark>$1</mark>'); }
+  catch(e){ return s; }
+}
+
+function render(){
+  const box = document.getElementById('list');
+  let rows = DATA.filter(r => prog === '全部' || r.prog === prog);
+  if(kw){ const k = kw.toLowerCase(); rows = rows.filter(r => (r.title+' '+r.detail+' '+r.date).toLowerCase().includes(k)); }
+
+  document.getElementById('stat').textContent = '共 ' + rows.length + ' 集';
+
+  if(!rows.length){ box.innerHTML = '<div class="empty">没有匹配的集数</div>'; return; }
+
+  let html = '', last = '';
+  for(const r of rows){
+    const m = monthOf(r.date);
+    if(m !== last){ html += '<div class="month">' + m + '</div>'; last = m; }
+    const cls = r.prog === '精灵一点' ? 'tag jl' : 'tag';
+    html += '<div class="card"><div class="row1"><div class="d">' + esc(r.date) + '</div>'
+          + '<div class="t">' + hl(r.title) + '</div><div class="' + cls + '">' + esc(r.prog) + '</div></div>'
+          + (r.detail ? '<div class="detail">' + hl(r.detail) + '</div>' : '')
+          + '</div>';
+  }
+  box.innerHTML = html;
+}
+
+document.getElementById('q').addEventListener('input', e => { kw = e.target.value.trim(); render(); });
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+  c.classList.add('on'); prog = c.dataset.p; render();
+}));
+render();
+</script>
+</body>
+</html>
