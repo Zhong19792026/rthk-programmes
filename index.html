@@ -19,17 +19,17 @@
   .stat { color:var(--sub); font-size:12px; margin-top:10px; }
   main { padding:14px 20px 40px; max-width:1000px; margin:0 auto; }
   .month { margin:22px 0 8px; font-size:13px; color:var(--sub); letter-spacing:.5px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; }
-  .row1 { display:flex; gap:8px; align-items:center; min-width:0; }
-  .d { color:var(--sub); font-size:12px; min-width:74px; flex:0 0 auto; font-variant-numeric:tabular-nums; }
-  .t { font-size:14.5px; font-weight:600; line-height:1.5; flex:1 1 0; min-width:0;
-       overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-  .tag { font-size:11px; padding:1px 7px; border-radius:4px; background:#f2f3f5; color:#4e5969; white-space:nowrap; flex:0 0 auto; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; overflow:hidden; }
+  .row1 { display:flex; gap:8px; align-items:center; min-width:0; margin-bottom:6px; flex-wrap:wrap; }
+  .d { color:var(--sub); font-size:12px; flex:0 0 auto; font-variant-numeric:tabular-nums; }
+  .t { font-size:14.5px; font-weight:600; line-height:1.55; word-break:break-word; overflow-wrap:anywhere; }
+  .tag { font-size:11px; padding:1px 7px; border-radius:4px; background:#f2f3f5; color:#4e5969; white-space:nowrap; flex:0 0 auto; margin-right:auto; }
+  .acts { display:flex; gap:6px; flex:0 0 auto; margin-left:auto; }
   .acts { display:flex; gap:6px; flex:0 0 auto; }
   .tag.jl { background:#fdecee; color:#c8102e; }
   .tag.sun { background:#eef6ff; color:#1f6feb; }
   .tag.ms { background:#f4efff; color:#7b4bd1; }
-  .detail { color:#4e5969; font-size:13px; line-height:1.65; margin-top:6px; padding-left:84px; }
+  .detail { color:#4e5969; font-size:13px; line-height:1.65; margin-top:5px; }
   .empty { color:var(--sub); text-align:center; padding:60px 0; }
   mark { background:#fff3b0; }
   .play { flex:0 0 auto; width:32px; height:32px; border-radius:50%; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:12px; color:#4e5969; padding:0; }
@@ -123,12 +123,13 @@ function render(){
               : (r.prog === '那些年' || r.prog === '音乐情人' ? 'tag ms' : 'tag'));
     const det = usefulDetail(r.detail);
     html += '<div class="card"><div class="row1"><div class="d">' + esc(r.date) + '</div>'
-          + '<div class="t">' + hl(r.title) + '</div><div class="' + cls + '">' + esc(r.prog) + '</div>'
+          + '<div class="' + cls + '">' + esc(r.prog) + '</div>'
           + '<div class="acts">'
           + '<button class="copy" data-i="' + r._i + '" title="复制 m3u8 地址给 VLC" aria-label="复制 m3u8 地址">' + ICON_COPY + '</button>'
           + '<button class="ib vlc" data-i="' + r._i + '" title="用 VLC 打开" aria-label="用 VLC 打开">V</button>'
           + '<button class="play" data-i="' + r._i + '" title="播放">▶</button>'
           + '</div></div>'
+          + '<div class="t">' + (hl(r.title) || '<span style="color:#86909c;font-weight:400">（本集无标题）</span>') + '</div>'
           + (det ? '<div class="detail">' + hl(det) + '</div>' : '')
           + '</div>';
   }
